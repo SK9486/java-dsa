@@ -1,35 +1,28 @@
+import java.io.*;
 import java.util.*;
 
-public class Main {
+class Main {
    public static void main(String[] args) {
-      String str = "PROGRAM";
-      int len = str.length();
-      int n = (len / 2) + 1;
-      char[][] matx = new char[n][n];
-      for (int i = 0; i < n; i++) {
-         for (int j = 0; j < n; j++) {
-            if (j == 0) {
-               matx[i][j] = str.charAt(i);
-            } else if (i + j == n - 1) {
-               matx[i][j] = str.charAt((len - 1) - i);
-            } else if (i + j >= n) {
-               matx[i][j] = ' ';
-            } else {
-               matx[i][j] = '*';
+      String str = "A1b1C1";
+      int i = 0;
+      String out = "";
+      while (i < str.length()) {
+         char ch = str.charAt(i);
+         if (Character.isAlphabetic(ch)) {
+            System.out.println("ch : " + ch);
+            int j = i + 1;
+            String num = "";
+            while (j < str.length() && Character.isDigit(str.charAt(j))) {
+               num += str.charAt(j);
+               j++;
             }
+            for (int k = 0; k < Integer.parseInt(num); k++) {
+               out += ch;
+            }
+            System.out.println("num : " + num);
          }
+         i++;
       }
-      for (int i = 0; i < n; i++) {
-         for (int j = 0; j < n; j++) {
-            System.out.print(matx[i][j] + " ");
-         }
-         System.out.println();
-      }
-      for (int i = n - 2; i >= 0; i--) {
-         for (int j = 0; j < n; j++) {
-            System.out.print(matx[i][j] + " ");
-         }
-         System.out.println();
-      }
+      System.out.println(out);
    }
 }
