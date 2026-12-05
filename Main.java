@@ -1,28 +1,45 @@
-import java.io.*;
 import java.util.*;
 
 class Main {
    public static void main(String[] args) {
-      String str = "A1b1C1";
-      int i = 0;
-      String out = "";
-      while (i < str.length()) {
-         char ch = str.charAt(i);
-         if (Character.isAlphabetic(ch)) {
-            System.out.println("ch : " + ch);
-            int j = i + 1;
-            String num = "";
-            while (j < str.length() && Character.isDigit(str.charAt(j))) {
-               num += str.charAt(j);
-               j++;
-            }
-            for (int k = 0; k < Integer.parseInt(num); k++) {
-               out += ch;
-            }
-            System.out.println("num : " + num);
+      Scanner sc = new Scanner(System.in);
+      int n = sc.nextInt();
+      for (int i = 0; i < n; i++) {
+         int m = sc.nextInt();
+         if (checkPrime(m)) {
+            System.out.println(findPrime(m));
+         } else {
+            System.out.println(-1);
          }
-         i++;
       }
-      System.out.println(out);
+   }
+
+   public static String findPrime(int m) {
+      TreeSet<Integer> tree = new TreeSet<>();
+      String prime = "2357";
+      String num = "" + m;
+      for (char ch : num.toCharArray()) {
+         String chs = "" + ch;
+         if (prime.contains(chs)) {
+            tree.add(Integer.parseInt(chs));
+         }
+      }
+      String out = "";
+      while (!tree.isEmpty()) {
+         out += tree.pollFirst();
+      }
+      return out;
+   }
+
+   public static boolean checkPrime(int m) {
+      String prime = "2357";
+      String num = "" + m;
+      for (char ch : num.toCharArray()) {
+         String chs = "" + ch;
+         if (prime.contains(chs)) {
+            return true;
+         }
+      }
+      return false;
    }
 }
