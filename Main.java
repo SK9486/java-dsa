@@ -3,43 +3,87 @@ import java.util.*;
 class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
-      int n = sc.nextInt();
-      for (int i = 0; i < n; i++) {
-         int m = sc.nextInt();
-         if (checkPrime(m)) {
-            System.out.println(findPrime(m));
-         } else {
-            System.out.println(-1);
-         }
+      int r = sc.nextInt();
+      int c = sc.nextInt();
+      sc.nextLine();
+      int[][] grid = inputHandler(sc, r, c);
+      boolean[][] tracer = new boolean[r][c];
+      int[] findR = find(grid, 2, r, c);
+      int[] findC = find(grid, 3, r, c);
+      if (findR[0] == -1 || findC[0] == -1) {
+         System.out.println("either R or C not found");
+         return;
+      }
+
+      int count = bfs(grid, tracer, r, c, findR, 0);
+      System.out.println("final count : " + count);
+      for (int[] gr : grid) {
+         System.out.println(Arrays.toString(gr));
       }
    }
 
-   public static String findPrime(int m) {
-      TreeSet<Integer> tree = new TreeSet<>();
-      String prime = "2357";
-      String num = "" + m;
-      for (char ch : num.toCharArray()) {
-         String chs = "" + ch;
-         if (prime.contains(chs)) {
-            tree.add(Integer.parseInt(chs));
+   private static int[][] inputHandler(Scanner sc, int r, int c) {
+      System.out.println("r : " + r + " c : " + c);
+      int[][] input = new int[r][c];
+      for (int i = 0; i < r; i++) {
+         String line = sc.nextLine();
+         String[] splt = line.split(" ");
+         for (int j = 0; j < c; j++) {
+            String val = splt[j];
+            int intVal;
+            if (val.equals("R")) {
+               intVal = 2;
+            } else if (val.equals("C")) {
+               intVal = 3;
+            } else if (val.equals("0")) {
+               intVal = 0;
+            } else {
+               intVal = 1;
+            }
+            input[i][j] = intVal;
          }
       }
-      String out = "";
-      while (!tree.isEmpty()) {
-         out += tree.pollFirst();
-      }
-      return out;
+      return input;
    }
 
-   public static boolean checkPrime(int m) {
-      String prime = "2357";
-      String num = "" + m;
-      for (char ch : num.toCharArray()) {
-         String chs = "" + ch;
-         if (prime.contains(chs)) {
-            return true;
+   private static int[] find(int[][] grid, int n, int r, int c) {
+      for (int i = 0; i < r; i++) {
+         for (int j = 0; j < c; j++) {
+            if (grid[i][j] == n) {
+               return new int[] { i, j };
+            }
          }
       }
-      return false;
+      return new int[] { -1, -1 };
+   }
+
+   private static int bfs(int[][] grid, boolean[][] track, int r, int c, int[] starter, int count) {
+      LinkedList<int[]> queue = new LinkedList<>();
+      queue.addLast(new int[] { starter[0], starter[1], 0 });
+      track[starter[0]][starter[1]] = true;
+      while (!queue.isEmpty()) {
+         int[] poped = queue.removeFirst();
+         int i = poped[0];
+         int j = poped[1];
+         int val = poped[2];
+         val++;
+         track[i][j] = true;
+         int[][] dirs = { { i - 1, j - 1 }, { i - 1, j }, { i - 1, j + 1 }, { i, j + 1 }, { i + 1, j + 1 },
+               { i + 1, j }, { i + 1, j - 1 }, { i, j - 1 } };
+         for (int[] dir : dirs) {
+            int a = dir[0];
+            int b = dir[1];
+            if (a >= 0 && b >= 0 && a < r && b < c && !track[a][b]) {
+               if (grid[a][b] == 0) {
+                  queue.addLast(new int[] { a, b, val });
+                  System.out.println("a : " + a + " b : " + b);
+               } else if (grid[a][b] == 3) {
+                  System.out.println("C founded : " + val);
+                  return val;
+               }
+            }
+         }
+      }
+      return -1;
    }
 }
