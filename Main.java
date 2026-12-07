@@ -1,5 +1,7 @@
 import java.util.*;
 
+import javax.print.DocFlavor.READER;
+
 class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
@@ -15,8 +17,7 @@ class Main {
          return;
       }
 
-      int count = bfs(grid, tracer, r, c, findR, 0);
-      System.out.println("final count : " + count);
+      dfs(grid, tracer, r, c, findR);
       for (int[] gr : grid) {
          System.out.println(Arrays.toString(gr));
       }
@@ -85,5 +86,38 @@ class Main {
          }
       }
       return -1;
+   }
+
+   private static void dfs(int[][] grid, boolean[][] track, int r, int c, int[] starter) {
+      Stack<int[]> st = new Stack<>();
+      int minDistance = Integer.MAX_VALUE;
+      st.push(new int[] { starter[0], starter[1], 0 });
+      track[starter[0]][starter[1]] = true;
+      while (!st.isEmpty()) {
+         int[] poped = st.pop();
+         int i = poped[0];
+         int j = poped[1];
+         int val = poped[2];
+         int[][] dirs = { { i - 1, j - 1 }, { i - 1, j }, { i - 1, j + 1 }, { i, j + 1 }, { i + 1, j + 1 },
+               { i + 1, j }, { i + 1, j - 1 }, { i, j - 1 } };
+         for (int[] dir : dirs) {
+            int a = dir[0];
+            int b = dir[1];
+            if (a >= 0 && b >= 0 && a < r && b < c && !track[a][b]) {
+               if (grid[a][b] == 0 || grid[a][b] == 3) {
+                  if (grid[a][b] == 3) {
+                     System.out.println("FOUND C " + (val + 1));
+                     minDistance = Math.min(minDistance, (val + 1));
+                  } else {
+                     track[a][b] = true;
+                     st.push(new int[] { a, b, (val + 1) });
+                     System.out.println("a : " + a + " b : " + b + " val : " + (val + 1));
+                  }
+               }
+            }
+         }
+      }
+      System.out.println("Min Distance : " + minDistance);
+
    }
 }
