@@ -4,30 +4,43 @@ class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int[][] monsters = { { 1, 1000 }, { 9, 100 }, { 2, 10 }, { 1, 1 }, { 3, 10000 } };
-      backtracking(1, 0, 0, monsters);
+      int[] minPoints = new int[] { Integer.MAX_VALUE };
+      backtracking(1, 0, 0, monsters, minPoints);
+      if (minPoints[0] == Integer.MAX_VALUE) {
+         System.out.println("not possible");
+      } else {
+         System.out.println("possible sol : " + minPoints[0]);
+      }
    }
 
-   public static void backtracking(int max_level, int total_points, int i, int[][] monsters) {
+   public static void backtracking(int max_level, int total_points, int i, int[][] monsters, int[] minStrength) {
       int monster_level = monsters[i][0];
       int points_gain = monsters[i][1];
-      System.out.println("monster level : " + monster_level);
-      System.out.println("points gain : " + points_gain);
+      // System.out.println("monster level : " + monster_level);
+      // System.out.println("points gain : " + points_gain);
       if (i == monsters.length - 1) {
          System.out.println("i : " + i);
          System.out.println("max_level : " + max_level);
          System.out.println("total_points : " + total_points);
+         int lastMonster_level = monsters[monsters.length - 1][0];
+         int lastMonster_points = monsters[monsters.length - 1][1];
+         if (max_level >= lastMonster_level) {
+            int finalPoints = total_points + lastMonster_points;
+            minStrength[0] = Math.min(finalPoints, minStrength[0]);
+         }
          return;
       }
       if (monster_level <= max_level) {
          int new_total_point = total_points + points_gain;
          int new_max_level = max_level + 1;
          // defeats
-         System.out.println("defeated...");
-         backtracking(new_max_level, new_total_point, i + 1, monsters);
+         // System.out.println("defeated...");
+         backtracking(new_max_level, new_total_point, i + 1, monsters, minStrength);
+         backtracking(max_level, total_points, i + 1, monsters, minStrength);
       } else {
          // not defeat (skip on)
-         System.out.println("skip on...");
-         backtracking(max_level, total_points, i + 1, monsters);
+         // System.out.println("skip on...");
+         backtracking(max_level, total_points, i + 1, monsters, minStrength);
       }
    }
 }
