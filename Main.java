@@ -3,79 +3,72 @@ import java.util.*;
 class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
-      int n = sc.nextInt();
-      int m = sc.nextInt();
-      int start = 1;
-      int end = n;
-      int[][] grid = adjMatx(sc, n, m);
-      // printMatx(grid);
-      bfs(grid, n);
+      String str = "BCACABCACACABCAACBCA";
+      // left
+      System.out.println(str);
+      int[] leftSubIdx = findSub(str);
+      int[] rghtSubIdx = findSub((new StringBuilder(str).reverse().toString()));
+      rghtSubIdx = new int[] { (str.length() - 1) - rghtSubIdx[1], str.length() - 1 };
+      System.out.println(Arrays.toString(leftSubIdx));
+      System.out.println(Arrays.toString(rghtSubIdx));
+
+      slidingWind(str, leftSubIdx[1] + 1, rghtSubIdx[0] - 1, rghtSubIdx[0]);
    }
 
-   public static void bfs(int[][] grid, int n) {
-      // System.out.println("BFS");
-      boolean[][] track = new boolean[n + 1][n + 1];
-      LinkedList<int[]> queue = new LinkedList<>();
-      int start = 1;
-      int end = n;
-      int step = 1;
-      int[] all_possible_routes = grid[start];
-      // System.out.println(Arrays.toString(all_possible_routes));
-      for (int j = 1; j < all_possible_routes.length; j++) {
-         int color = all_possible_routes[j];
-         if (color != -1) {
-            queue.addLast(new int[] { start, j, color, step });
+   public static void slidingWind(String str, int stIdx, int edIdx, int rghtIdx) {
+      System.out.println("stIdx : " + stIdx + " edIdx : " + edIdx + " rghtIdx : " + rghtIdx);
+      int winSt = stIdx;
+      int winEd = stIdx;
+      int a = 0;
+      int b = 0;
+      int c = 0;
+      int sum = 0;
+      while (winEd <= edIdx) {
+         char newCh = str.charAt(winEd);
+         if (newCh == 'A') {
+            a++;
+         } else if (newCh == 'B') {
+            b++;
+         } else if (newCh == 'C') {
+            c++;
          }
-      }
-      while (!queue.isEmpty()) {
-         int[] poped = queue.removeFirst();
-         int prevEnd = poped[1];
-         int prevColor = poped[2];
-         int prevStep = poped[3];
-         if (prevEnd == end) {
-            System.out.println(prevStep);
-            // System.out.println("founded n");
-            return;
-         }
-         all_possible_routes = grid[prevEnd];
-         for (int j = 1; j < all_possible_routes.length; j++) {
-            int color = all_possible_routes[j];
-            if (color != -1 && color != prevColor) {
-               queue.addLast(new int[] { prevEnd, j, color, prevStep + 1 });
+         while (winSt <= edIdx && a >= 1 && b >= 1 && c >= 1) {
+            System.out.println("one window founded : " + winSt + " " + winEd);
+            sum += (rghtIdx - winEd);
+            System.out.println(str.substring(winSt, winEd + 1));
+            char oldCh = str.charAt(winSt);
+            winSt++;
+            if (oldCh == 'A') {
+               a--;
+            } else if (oldCh == 'B') {
+               b--;
+            } else if (oldCh == 'C') {
+               c--;
             }
+
+         }
+         winEd++;
+      }
+      System.out.println("sum : " + sum);
+   }
+
+   public static int[] findSub(String str) {
+      int a = 0;
+      int b = 0;
+      int c = 0;
+      for (int i = 0; i < str.length(); i++) {
+         char ch = str.charAt(i);
+         if (ch == 'A') {
+            a++;
+         } else if (ch == 'B') {
+            b++;
+         } else if (ch == 'C') {
+            c++;
+         }
+         if (a >= 1 && b >= 1 && c >= 1) {
+            return new int[] { 0, i };
          }
       }
-      System.out.println("-1");
-
-   }
-
-   public static int[][] adjMatx(Scanner sc, int n, int m) {
-      int[][] matx = new int[n + 1][n + 1];
-      for (int i = 0; i < n + 1; i++) {
-         int[] mat = new int[n + 1];
-         Arrays.fill(mat, -1);
-         matx[i] = mat;
-      }
-
-      for (int i = 0; i < m; i++) {
-         int st = sc.nextInt();
-         int ed = sc.nextInt();
-         int col = sc.nextInt();
-         matx[st][ed] = col;
-      }
-      return matx;
-   }
-
-   public static void printMatx(int[][] matx) {
-      for (int[] mat : matx) {
-         System.out.println(Arrays.toString(mat));
-      }
-   }
-
-   public static void printQueue(LinkedList<int[]> queue) {
-      System.out.println("queue : ");
-      for (int[] qu : queue) {
-         System.out.println(Arrays.toString(qu));
-      }
+      return new int[] { -1, -1 };
    }
 }
