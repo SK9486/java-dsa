@@ -1,33 +1,38 @@
-import java.io.*;
 import java.util.*;
 
-public class Main {
-   public static void main(String[] args) throws IOException {
-      BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-      int n = Integer.parseInt(br.readLine().trim());
-      int[] arr = new int[n], dep = new int[n];
-      StringTokenizer st = new StringTokenizer(br.readLine());
-      for (int i = 0; i < n; i++)
-         arr[i] = Integer.parseInt(st.nextToken());
-      st = new StringTokenizer(br.readLine());
-      for (int i = 0; i < n; i++)
-         dep[i] = Integer.parseInt(st.nextToken());
-      Arrays.sort(arr);
-      Arrays.sort(dep);
-      int i = 0, j = 0, current = 0, best = 0;
-      while (i < n) {
-         if (arr[i] <= dep[j]) {
-            current++;
-            best = Math.max(best, current);
-            i++;
-         } else {
-            current--;
-            j++;
-         }
+class Main {
+   public static void main(String[] args) {
+      Scanner sc = new Scanner(System.in);
+      int n = sc.nextInt();
+      int m = sc.nextInt();
+      // st -> (ed,clr,step,track)
+      HashMap<Integer, ArrayList<int[]>> map = new HashMap<>();
+      for (int i = 1; i <= n; i++) {
+         map.put(i, new ArrayList<>());
       }
-      System.out.println(best);
+      for (int i = 0; i < m; i++) {
+         int st = sc.nextInt();
+         int ed = sc.nextInt();
+         int clr = sc.nextInt();
+         int[] key = new int[] { ed, clr, 0, 0 };
+         ArrayList<int[]> value = map.get(st);
+         value.add(key);
+      }
+      mapTravesal(map);
+   }
+
+   public static void bfs(HashMap<Integer, ArrayList<int[]>> map, int n) {
+
+   }
+
+   public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
+      for (int key : map.keySet()) {
+         System.out.println("key : " + key);
+         ArrayList<int[]> value = map.get(key);
+         for (int[] ar : value) {
+            System.out.println(Arrays.toString(ar));
+         }
+         System.out.println();
+      }
    }
 }
-
-// Time complexity: O(N log N)
-// Space complexity: O(N)
