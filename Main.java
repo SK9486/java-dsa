@@ -1,6 +1,6 @@
 import java.util.*;
 
-class Main {
+public class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
@@ -18,7 +18,7 @@ class Main {
          ArrayList<int[]> value = map.get(st);
          value.add(key);
       }
-      mapTravesal(map);
+      // mapTravesal(map);
       bfs(map, n);
    }
 
@@ -37,19 +37,20 @@ class Main {
             queue.addLast(possible_path);
          }
 
-         System.out.println(Arrays.toString(possible_path));
+         // System.out.println(Arrays.toString(possible_path));
       }
 
       while (!queue.isEmpty()) {
          int[] poped = queue.removeFirst();
-         System.out.println("poped : ");
-         System.out.println(Arrays.toString(poped));
+         // System.out.println("poped : ");
+         // System.out.println(Arrays.toString(poped));
          // (ed 0 ,clr 1 ,step 2 ,track 3)
          int prevEd = poped[0];
          int prevStep = poped[2];
          int prevColr = poped[1];
          if (prevEd == n) {
-            System.out.println("Reached end : " + prevStep);
+            // System.out.println("Reached end : " + prevStep);
+            System.out.println(prevStep);
             return;
          }
          possible_paths = map.get(prevEd);
@@ -64,8 +65,9 @@ class Main {
                queue.addLast(possible_path);
             }
          }
-         System.out.println("not abe to reach n : -1");
+         // System.out.println("not abe to reach n : -1");
       }
+      System.out.println("-1");
    }
 
    public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
