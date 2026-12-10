@@ -1,46 +1,81 @@
 import java.util.*;
 
-public class Main {
+class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
-      long total_removedWeight = 0;
-      int[] indexBox = new int[n];
-      int[] weight = new int[n];
-      for (int i = 0; i < n; i++) {
-         indexBox[i] = sc.nextInt();
-      }
-      for (int i = 0; i < n; i++) {
-         weight[i] = sc.nextInt();
-      }
-      HashMap<Integer, ArrayList<Integer>> map = new HashMap<>();
+      int m = sc.nextInt();
+      // st -> (ed 0 ,clr 1 ,step 2 ,track 3)
+      HashMap<Integer, ArrayList<int[]>> map = new HashMap<>();
       for (int i = 1; i <= n; i++) {
-         ArrayList<Integer> tree = new ArrayList<>();
-         map.put(i, tree);
+         map.put(i, new ArrayList<>());
       }
-
-      for (int i = 0; i < n; i++) {
-         int idx = indexBox[i];
-         int we = weight[i];
-         map.get(idx).add(we);
+      for (int i = 0; i < m; i++) {
+         int st = sc.nextInt();
+         int ed = sc.nextInt();
+         int clr = sc.nextInt();
+         int[] key = new int[] { ed, clr, 0, 0 };
+         ArrayList<int[]> value = map.get(st);
+         value.add(key);
       }
+      mapTravesal(map);
+      bfs(map, n);
+   }
 
-      for (int box : map.keySet()) {
-         ArrayList<Integer> val = map.get(box);
-         Collections.sort(val);
-         while (val.size() > 1) {
-            int removedWeight = val.removeFirst();
-            total_removedWeight += removedWeight;
-            // System.out.println("removed : " + removedWeight);
+   public static void bfs(HashMap<Integer, ArrayList<int[]>> map, int n) {
+      LinkedList<int[]> queue = new LinkedList<>();
+      // first ele added up
+      int st = 1;
+      ArrayList<int[]> possible_paths = map.get(st);
+      for (int i = 0; i < possible_paths.size(); i++) {
+         int[] possible_path = possible_paths.get(i);
+         if (possible_path[3] == 0) {
+            // step count inc
+            possible_path[2] = 1;
+            // visited true
+            possible_path[3] = 1;
+            queue.addLast(possible_path);
          }
+
+         System.out.println(Arrays.toString(possible_path));
       }
-      // System.out.println("total removedVal : " + total_removedWeight);
-      System.out.println(total_removedWeight);
-      // for (int box : map.keySet()) {
-      // TreeSet<Integer> val = map.get(box);
-      // System.out.println("key : " + box);
-      // System.out.println(val);
-      // System.out.println();
-      // }
+
+      while (!queue.isEmpty()) {
+         int[] poped = queue.removeFirst();
+         System.out.println("poped : ");
+         System.out.println(Arrays.toString(poped));
+         // (ed 0 ,clr 1 ,step 2 ,track 3)
+         int prevEd = poped[0];
+         int prevStep = poped[2];
+         int prevColr = poped[1];
+         if (prevEd == n) {
+            System.out.println("Reached end : " + prevStep);
+            return;
+         }
+         possible_paths = map.get(prevEd);
+         for (int i = 0; i < possible_paths.size(); i++) {
+            int[] possible_path = possible_paths.get(i);
+            // System.out.println(Arrays.toString(possible_path));
+            if (possible_path[1] != prevColr && possible_path[3] == 0) {
+               // step count inc
+               possible_path[2] = (prevStep + 1);
+               // visited true
+               possible_path[3] = 1;
+               queue.addLast(possible_path);
+            }
+         }
+         System.out.println("not abe to reach n : -1");
+      }
+   }
+
+   public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
+      for (int key : map.keySet()) {
+         System.out.println("key : " + key);
+         ArrayList<int[]> value = map.get(key);
+         for (int[] ar : value) {
+            System.out.println(Arrays.toString(ar));
+         }
+         System.out.println();
+      }
    }
 }
