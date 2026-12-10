@@ -1,38 +1,45 @@
 import java.util.*;
 
-class Main {
+public class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
-      int m = sc.nextInt();
-      // st -> (ed,clr,step,track)
-      HashMap<Integer, ArrayList<int[]>> map = new HashMap<>();
-      for (int i = 1; i <= n; i++) {
-         map.put(i, new ArrayList<>());
+      long total_removedWeight = 0;
+      long[] indexBox = new long[n];
+      long[] weight = new long[n];
+      for (int i = 0; i < n; i++) {
+         indexBox[i] = sc.nextInt();
       }
-      for (int i = 0; i < m; i++) {
-         int st = sc.nextInt();
-         int ed = sc.nextInt();
-         int clr = sc.nextInt();
-         int[] key = new int[] { ed, clr, 0, 0 };
-         ArrayList<int[]> value = map.get(st);
-         value.add(key);
+      for (int i = 0; i < n; i++) {
+         weight[i] = sc.nextInt();
       }
-      mapTravesal(map);
-   }
+      HashMap<Long, TreeSet<Long>> map = new HashMap<>();
+      for (long i = 1; i <= n; i++) {
+         TreeSet<Long> tree = new TreeSet<>();
+         map.put(i, tree);
+      }
 
-   public static void bfs(HashMap<Integer, ArrayList<int[]>> map, int n) {
+      for (int i = 0; i < n; i++) {
+         long idx = indexBox[i];
+         long we = weight[i];
+         map.get(idx).add(we);
+      }
 
-   }
-
-   public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
-      for (int key : map.keySet()) {
-         System.out.println("key : " + key);
-         ArrayList<int[]> value = map.get(key);
-         for (int[] ar : value) {
-            System.out.println(Arrays.toString(ar));
+      for (long box : map.keySet()) {
+         TreeSet<Long> val = map.get(box);
+         while (val.size() > 1) {
+            long removedWeight = val.removeFirst();
+            total_removedWeight += removedWeight;
+            // System.out.println("removed : " + removedWeight);
          }
-         System.out.println();
       }
+      // System.out.println("total removedVal : " + total_removedWeight);
+      System.out.println(total_removedWeight);
+      // for (int box : map.keySet()) {
+      // TreeSet<Integer> val = map.get(box);
+      // System.out.println("key : " + box);
+      // System.out.println(val);
+      // System.out.println();
+      // }
    }
 }
