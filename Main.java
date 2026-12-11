@@ -5,23 +5,32 @@ public class Main {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
       int q = sc.nextInt();
-      int ed = -1;
+      // int ed = -1;
       HashMap<Integer, TreeSet<int[]>> map = new HashMap<>();
-      for (int i = 1; i <= n; i++) {
-         TreeSet<int[]> tree = new TreeSet<>((a, b) -> Integer.compare(a[0], b[0]));
-         map.put(i, tree);
-      }
+      // for (int i = 1; i <= n; i++) {
+
+      // }
       while (q > 0) {
          int lft = sc.nextInt();
          int rgh = sc.nextInt();
          int val = sc.nextInt();
-         ed = Math.max(rgh, ed);
+         // ed = Math.max(rgh, ed);
+         if (!map.containsKey(val)) {
+            TreeSet<int[]> tree = new TreeSet<>((a, b) -> {
+               if (a[0] != b[0]) {
+                  return Integer.compare(a[0], b[0]);
+               } else {
+                  return Integer.compare(a[1], b[1]);
+               }
+            });
+            map.put(val, tree);
+         }
          map.get(val).add(new int[] { lft, rgh });
          q--;
       }
-      int[] prefixSum = new int[ed + 2];
-      for (int setIdx : map.keySet()) {
-         TreeSet<int[]> possible_intervals = map.get(setIdx);
+      int[] prefixSum = new int[n + 2];
+      for (int keys : map.keySet()) {
+         TreeSet<int[]> possible_intervals = map.get(keys);
          // filterning the intervls
          ArrayList<int[]> mergedIntervals;
          if (possible_intervals.size() > 1) {
@@ -51,12 +60,12 @@ public class Main {
 
    public static void mapTravesal(HashMap<Integer, TreeSet<int[]>> map) {
       for (int key : map.keySet()) {
-         System.out.println("key : " + key);
+         // System.out.println("key : " + key);
          TreeSet<int[]> value = map.get(key);
          for (int[] ar : value) {
-            System.out.println(Arrays.toString(ar));
+            // System.out.println(Arrays.toString(ar));
          }
-         System.out.println();
+         // System.out.println();
       }
    }
 
@@ -69,17 +78,17 @@ public class Main {
          int cy = curr[1];
          int nx = nxt[0];
          int ny = nxt[1];
-         System.out.println("curr : ");
-         System.out.println(Arrays.toString(curr));
-         System.out.println("next : ");
-         System.out.println(Arrays.toString(nxt));
+         // System.out.println("curr : ");
+         // System.out.println(Arrays.toString(curr));
+         // System.out.println("next : ");
+         // System.out.println(Arrays.toString(nxt));
          if (nx <= cy) {
             // overlap founded
-            System.out.println("overlaped");
+            // System.out.println("overlaped");
             // System.out.println(cx + " " + cy + " : " + nx + " " + cy);
             curr = new int[] { cx, Math.max(cy, ny) };
          } else {
-            System.out.println("no ovelap");
+            // System.out.println("no ovelap");
             // no overlap
             updated.add(curr);
             curr = nxt;
