@@ -1,99 +1,114 @@
 import java.util.*;
+import java.util.stream.Gatherer.Integrator;
 
 public class Main {
    public static void main(String[] args) {
       // inputs
       Scanner sc = new Scanner(System.in);
-      int r = sc.nextInt();
-      int c = sc.nextInt();
-      int q = sc.nextInt();
-
-      // intialisation and value propagation
-
-      HashMap<Integer, ArrayList<Integer>> mapRows = new HashMap<>();
-      HashMap<Integer, ArrayList<Integer>> mapCols = new HashMap<>();
-
-      ArrayList<Integer> row = new ArrayList<>();
-      for (int i = 1; i <= c; i++) {
-         row.add(i);
+      int n = sc.nextInt();
+      int m = sc.nextInt();
+      HashMap<Integer, ArrayList<int[]>> inpMap = new HashMap<>();
+      // map => st -> [ed,cost]
+      for (int i = 1; i <= n; i++) {
+         ArrayList<int[]> arr = new ArrayList<>();
+         inpMap.put(i, arr);
+      }
+      // input storing
+      for (int i = 0; i < m; i++) {
+         int st = sc.nextInt();
+         int ed = sc.nextInt();
+         int cst = sc.nextInt();
+         // bidirectional
+         inpMap.get(st).add(new int[] { ed, cst });
+         inpMap.get(ed).add(new int[] { st, cst });
       }
 
-      ArrayList<Integer> col = new ArrayList<>();
-      for (int i = 1; i <= r; i++) {
-         col.add(i);
-      }
-      System.out.println("row : ");
-      System.out.println(row);
+      int[] costTable = new int[n + 1];
+      // start node cost 0 and other infinite
+      Arrays.fill(costTable, Integer.MAX_VALUE);
+      costTable[1] = 0;
+      System.out.println("costTable : ");
+      System.out.println(Arrays.toString(costTable));
 
-      System.out.println("col : ");
-      System.out.println(col);
+      mapTravesal(inpMap);
 
-      // !IMP 1 based index mapping key
+      // algo
+      dijkstraAlgorithm(inpMap, costTable, 1);
 
-      for (int i = 1; i <= r; i++) {
-         mapRows.put(i, row);
-      }
-
-      for (int i = 1; i <= c; i++) {
-         mapCols.put(i, col);
-      }
-      System.out.println("row map");
-      mapPrinter(mapRows);
-      System.out.println("col map");
-      mapPrinter(mapCols);
-
-      // qury inputing
-
-      while (q > 0) {
-         int inpR = sc.nextInt();
-         int inpC = sc.nextInt();
-         System.out.println("query : " + inpR + "   " + inpC);
-         crossExplosion(mapRows, mapCols, inpR, inpC, r, c);
-         q--;
-      }
+      System.out.println("cost table : ");
+      System.out.println(Arrays.toString(costTable));
    }
 
-   public static void mapPrinter(HashMap<Integer, ArrayList<Integer>> map) {
+   public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
       for (int key : map.keySet()) {
          System.out.println("key : " + key);
-         System.out.println(map.get(key));
+         ArrayList<int[]> value = map.get(key);
+         for (int[] ar : value) {
+            System.out.println(Arrays.toString(ar));
+         }
+         System.out.println();
       }
    }
 
-   public static void crossExplosion(HashMap<Integer, ArrayList<Integer>> mapRows,
-         HashMap<Integer, ArrayList<Integer>> mapCols, int inpR, int inpC, int nRow, int nCol) {
-      {
-         int rowKey = inpR;
-         int colKey = inpC;
-         int rowVal = inpC;
-         int colVal = inpR;
-         System.out.println("row " + rowKey + " : " + rowVal);
-         System.out.println("col " + colKey + " : " + colVal);
+   public static void dijkstraAlgorithm(HashMap<Integer, ArrayList<int[]>> map, int[] costTable, int startNode) {
+      // map => st -> [ed,cost]
+      PriorityQueue<int[]> pq = new PriorityQueue<>(
+            (a, b) -> Integer.compare(a[1], b[1]));
+      ArrayList<int[]> possible_paths = map.get(startNode);
+      System.out.println("possible paths : ");
 
-         // checing walls
-         System.out.println("row LB : ");
-         ArrayList<Integer> rowMapVal = mapRows.get(rowKey);
-         int rowLBidx = LowerBoundBS(rowMapVal, rowVal);
-
-         System.out.println("col LB : ");
-         ArrayList<Integer> colMapVal = mapRows.get(rowKey);
-         int colLBidx = LowerBoundBS(colMapVal, colVal);
-
-         // if wall exists
-         // checking if the lb idx inside the arr => if val exits or not in the value map
-         if (rowLBidx >= 0 && rowLBidx < nCol && colLBidx >= 0 && colLBidx < nRow) {
-            // wall exits or not
-            if (rowMapVal.get(rowLBidx) == rowVal && colMapVal.get(colLBidx) == colVal) {
-               System.out.println("wall exits");
-            } else {
-               System.out.println("wall does not exists");
-            }
+      for (int[] path : possible_paths) {
+         System.out.println(Arrays.toString(path));
+         int currCost = path[1];
+         int endNode = path[0];
+         int tableCost = costTable[endNode];
+         System.out.println("currCost : " + currCost + " endNode : " + endNode + " tableCost : " + tableCost);
+         if (currCost < tableCost) {
+            System.out.println("currCost > tableCost : ");
+            // update table
+            costTable[endNode] = currCost;
+            // add to the pq
+            pq.add(path);
          }
       }
-   }
 
-   public static int LowerBoundBS(ArrayList<Integer> arr, int tar) {
-      System.out.println(arr);
-      return -1;
+      System.out.println("cost table : ");
+      System.out.println(Arrays.toString(costTable));
+
+      while (!pq.isEmpty()) {
+         int[] poped = pq.poll();
+         System.out.println("poped : ");
+         System.out.println(Arrays.toString(poped));
+         int prevEd = poped[0];
+         int prevCost = poped[1];
+         int prevTableCost = costTable[prevEd];
+         possible_paths = map.get(prevEd);
+         // checking if the cost matches with the cost table
+         if (prevTableCost == prevCost) {
+            System.out.println("accpected : ");
+            for (int[] path : possible_paths) {
+               int currCost = path[1] + prevCost;
+               int endNode = path[0];
+               int tableCost = costTable[endNode];
+               System.out.println("currCost : " + currCost + " endNode : " + endNode + " tableCost : " + tableCost);
+               if (currCost < tableCost) {
+                  System.out.println("currCost < tableCost");
+                  // update table
+                  costTable[endNode] = currCost;
+                  // add to the pq
+                  pq.add(new int[] { endNode, currCost });
+               }
+            }
+            System.out.println("cost table : ");
+            System.out.println(Arrays.toString(costTable));
+         } else {
+            System.out.println("eliminated");
+         }
+      }
+
+      System.out.println("pq : ");
+      for (int[] arr : pq) {
+         System.out.println(Arrays.toString(arr));
+      }
    }
 }
