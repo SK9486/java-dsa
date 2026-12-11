@@ -2,48 +2,98 @@ import java.util.*;
 
 public class Main {
    public static void main(String[] args) {
+      // inputs
       Scanner sc = new Scanner(System.in);
-      int N = sc.nextInt();
-      long maxA = sc.nextLong();
-      long maxB = sc.nextLong();
-      ArrayList<Integer> arrA = new ArrayList<>();
-      ArrayList<Integer> arrB = new ArrayList<>();
-      for (int i = 0; i < N; i++) {
-         arrA.add(sc.nextInt());
+      int r = sc.nextInt();
+      int c = sc.nextInt();
+      int q = sc.nextInt();
+
+      // intialisation and value propagation
+
+      HashMap<Integer, ArrayList<Integer>> mapRows = new HashMap<>();
+      HashMap<Integer, ArrayList<Integer>> mapCols = new HashMap<>();
+
+      ArrayList<Integer> row = new ArrayList<>();
+      for (int i = 1; i <= c; i++) {
+         row.add(i);
       }
-      for (int i = 0; i < N; i++) {
-         arrB.add(sc.nextInt());
+
+      ArrayList<Integer> col = new ArrayList<>();
+      for (int i = 1; i <= r; i++) {
+         col.add(i);
+      }
+      System.out.println("row : ");
+      System.out.println(row);
+
+      System.out.println("col : ");
+      System.out.println(col);
+
+      // !IMP 1 based index mapping key
+
+      for (int i = 1; i <= r; i++) {
+         mapRows.put(i, row);
       }
 
-      ArrayList<Integer> sortA = decSort(arrA);
-      // System.out.println(sortA);
-      int minA = findMinDish(sortA, maxA);
-      // System.out.println("minA ; " + minA);
+      for (int i = 1; i <= c; i++) {
+         mapCols.put(i, col);
+      }
+      System.out.println("row map");
+      mapPrinter(mapRows);
+      System.out.println("col map");
+      mapPrinter(mapCols);
 
-      ArrayList<Integer> sortB = decSort(arrB);
-      // System.out.println(sortB);
-      int minB = findMinDish(sortA, maxB);
-      // System.out.println("minB ; " + minB);
+      // qury inputing
 
-      System.out.println(Math.min(minA, minB));
+      while (q > 0) {
+         int inpR = sc.nextInt();
+         int inpC = sc.nextInt();
+         System.out.println("query : " + inpR + "   " + inpC);
+         crossExplosion(mapRows, mapCols, inpR, inpC, r, c);
+         q--;
+      }
    }
 
-   public static ArrayList<Integer> decSort(ArrayList<Integer> arrL) {
-      Collections.sort(arrL);
-      Collections.reverse(arrL);
-      return arrL;
+   public static void mapPrinter(HashMap<Integer, ArrayList<Integer>> map) {
+      for (int key : map.keySet()) {
+         System.out.println("key : " + key);
+         System.out.println(map.get(key));
+      }
    }
 
-   public static int findMinDish(ArrayList<Integer> arr, long max) {
-      long sum = 0;
-      for (int i = 0; i < arr.size(); i++) {
-         int curr = arr.get(i);
-         sum += curr;
-         if (sum > max) {
-            return (i + 1);
+   public static void crossExplosion(HashMap<Integer, ArrayList<Integer>> mapRows,
+         HashMap<Integer, ArrayList<Integer>> mapCols, int inpR, int inpC, int nRow, int nCol) {
+      {
+         int rowKey = inpR;
+         int colKey = inpC;
+         int rowVal = inpC;
+         int colVal = inpR;
+         System.out.println("row " + rowKey + " : " + rowVal);
+         System.out.println("col " + colKey + " : " + colVal);
+
+         // checing walls
+         System.out.println("row LB : ");
+         ArrayList<Integer> rowMapVal = mapRows.get(rowKey);
+         int rowLBidx = LowerBoundBS(rowMapVal, rowVal);
+
+         System.out.println("col LB : ");
+         ArrayList<Integer> colMapVal = mapRows.get(rowKey);
+         int colLBidx = LowerBoundBS(colMapVal, colVal);
+
+         // if wall exists
+         // checking if the lb idx inside the arr => if val exits or not in the value map
+         if (rowLBidx >= 0 && rowLBidx < nCol && colLBidx >= 0 && colLBidx < nRow) {
+            // wall exits or not
+            if (rowMapVal.get(rowLBidx) == rowVal && colMapVal.get(colLBidx) == colVal) {
+               System.out.println("wall exits");
+            } else {
+               System.out.println("wall does not exists");
+            }
          }
-
       }
-      return arr.size();
+   }
+
+   public static int LowerBoundBS(ArrayList<Integer> arr, int tar) {
+      System.out.println(arr);
+      return -1;
    }
 }
