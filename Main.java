@@ -4,80 +4,88 @@ public class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
-      int m = sc.nextInt();
-      // st -> (ed 0 ,clr 1 ,step 2 ,track 3)
-      HashMap<Integer, ArrayList<int[]>> map = new HashMap<>();
+      int q = sc.nextInt();
+      int ed = -1;
+      HashMap<Integer, TreeSet<int[]>> map = new HashMap<>();
       for (int i = 1; i <= n; i++) {
-         map.put(i, new ArrayList<>());
+         TreeSet<int[]> tree = new TreeSet<>((a, b) -> Integer.compare(a[0], b[0]));
+         map.put(i, tree);
       }
-      for (int i = 0; i < m; i++) {
-         int st = sc.nextInt();
-         int ed = sc.nextInt();
-         int clr = sc.nextInt();
-         int[] key = new int[] { ed, clr, 0, 0 };
-         ArrayList<int[]> value = map.get(st);
-         value.add(key);
+      while (q > 0) {
+         int lft = sc.nextInt();
+         int rgh = sc.nextInt();
+         int val = sc.nextInt();
+         ed = Math.max(rgh, ed);
+         map.get(val).add(new int[] { lft, rgh });
+         q--;
       }
-      // mapTravesal(map);
-      bfs(map, n);
+      int[] prefixSum = new int[ed + 2];
+      for (int setIdx : map.keySet()) {
+         TreeSet<int[]> possible_intervals = map.get(setIdx);
+         // filterning the intervls
+         ArrayList<int[]> mergedIntervals;
+         if (possible_intervals.size() > 1) {
+            mergedIntervals = rangeMerger(possible_intervals);
+         } else {
+            mergedIntervals = new ArrayList<>(possible_intervals);
+         }
+         for (int[] interval : mergedIntervals) {
+            // adding the valid intervals to the prefix sum
+            int stInt = interval[0];
+            int edInt = interval[1];
+            prefixSum[stInt]++;
+            prefixSum[edInt + 1]--;
+         }
+      }
+      // calcultaiong the prefix sum
+      int prev = 0;
+      for (int i = 0; i < prefixSum.length; i++) {
+         int curr = prefixSum[i];
+         prev += curr;
+         if (i > 0 && i < prefixSum.length - 1) {
+            System.out.print(prev + " ");
+         }
+
+      }
    }
 
-   public static void bfs(HashMap<Integer, ArrayList<int[]>> map, int n) {
-      LinkedList<int[]> queue = new LinkedList<>();
-      // first ele added up
-      int st = 1;
-      ArrayList<int[]> possible_paths = map.get(st);
-      for (int i = 0; i < possible_paths.size(); i++) {
-         int[] possible_path = possible_paths.get(i);
-         if (possible_path[3] == 0) {
-            // step count inc
-            possible_path[2] = 1;
-            // visited true
-            possible_path[3] = 1;
-            queue.addLast(possible_path);
-         }
-
-         // System.out.println(Arrays.toString(possible_path));
-      }
-
-      while (!queue.isEmpty()) {
-         int[] poped = queue.removeFirst();
-         // System.out.println("poped : ");
-         // System.out.println(Arrays.toString(poped));
-         // (ed 0 ,clr 1 ,step 2 ,track 3)
-         int prevEd = poped[0];
-         int prevStep = poped[2];
-         int prevColr = poped[1];
-         if (prevEd == n) {
-            // System.out.println("Reached end : " + prevStep);
-            System.out.println(prevStep);
-            return;
-         }
-         possible_paths = map.get(prevEd);
-         for (int i = 0; i < possible_paths.size(); i++) {
-            int[] possible_path = possible_paths.get(i);
-            // System.out.println(Arrays.toString(possible_path));
-            if (possible_path[1] != prevColr && possible_path[3] == 0) {
-               // step count inc
-               possible_path[2] = (prevStep + 1);
-               // visited true
-               possible_path[3] = 1;
-               queue.addLast(possible_path);
-            }
-         }
-         // System.out.println("not abe to reach n : -1");
-      }
-      System.out.println("-1");
-   }
-
-   public static void mapTravesal(HashMap<Integer, ArrayList<int[]>> map) {
+   public static void mapTravesal(HashMap<Integer, TreeSet<int[]>> map) {
       for (int key : map.keySet()) {
          System.out.println("key : " + key);
-         ArrayList<int[]> value = map.get(key);
+         TreeSet<int[]> value = map.get(key);
          for (int[] ar : value) {
             System.out.println(Arrays.toString(ar));
          }
          System.out.println();
       }
+   }
+
+   public static ArrayList<int[]> rangeMerger(TreeSet<int[]> value) {
+      ArrayList<int[]> updated = new ArrayList<>();
+      int[] curr = value.removeFirst();
+      while (!value.isEmpty()) {
+         int[] nxt = value.removeFirst();
+         int cx = curr[0];
+         int cy = curr[1];
+         int nx = nxt[0];
+         int ny = nxt[1];
+         System.out.println("curr : ");
+         System.out.println(Arrays.toString(curr));
+         System.out.println("next : ");
+         System.out.println(Arrays.toString(nxt));
+         if (nx <= cy) {
+            // overlap founded
+            System.out.println("overlaped");
+            // System.out.println(cx + " " + cy + " : " + nx + " " + cy);
+            curr = new int[] { cx, Math.max(cy, ny) };
+         } else {
+            System.out.println("no ovelap");
+            // no overlap
+            updated.add(curr);
+            curr = nxt;
+         }
+      }
+      updated.add(curr);
+      return updated;
    }
 }
