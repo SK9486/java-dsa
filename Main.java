@@ -9,6 +9,15 @@ public class Main {
 
       HashMap<Integer, ArrayList<long[]>> inpMap = new HashMap<>();
 
+      long[] vertexCost = new long[n + 1];
+
+      for (int i = 1; i <= n; i++) {
+         vertexCost[i] = sc.nextInt();
+      }
+
+      System.out.println("vertexCost : ");
+      System.out.println(Arrays.toString(vertexCost));
+
       // map => st -> [ed, cost]
       for (int i = 1; i <= n; i++) {
          inpMap.put(i, new ArrayList<>());
@@ -37,10 +46,12 @@ public class Main {
       mapTravesal(inpMap);
 
       // algorithm
-      dijkstraAlgorithm(inpMap, costTable, 1);
+      dijkstraAlgorithm(inpMap, costTable, 1, vertexCost);
 
       System.out.println("cost table : ");
-      System.out.println(Arrays.toString(costTable));
+      for (int i = 2; i <= n; i++) {
+         System.out.print(costTable[i] + " ");
+      }
    }
 
    public static void mapTravesal(HashMap<Integer, ArrayList<long[]>> map) {
@@ -60,7 +71,7 @@ public class Main {
    public static void dijkstraAlgorithm(
          HashMap<Integer, ArrayList<long[]>> map,
          long[] costTable,
-         int startNode) {
+         int startNode, long[] vertexCost) {
 
       // map => st -> [ed, cost]
       PriorityQueue<long[]> pq = new PriorityQueue<>(
@@ -73,19 +84,26 @@ public class Main {
       for (long[] path : possible_paths) {
          System.out.println(Arrays.toString(path));
 
-         long currCost = path[1];
+         // long currCost = path[1];
          int endNode = (int) path[0];
          long tableCost = costTable[endNode];
 
+         // cost calculation
+
+         long srcNodeCost = vertexCost[startNode];
+         long dstNodeCost = vertexCost[endNode];
+         long pathCost = path[1];
+         long totalCost = srcNodeCost + dstNodeCost + pathCost;
+
          System.out.println(
-               "currCost : " + currCost +
+               "currCost : " + totalCost +
                      " endNode : " + endNode +
                      " tableCost : " + tableCost);
 
-         if (currCost < tableCost) {
-            costTable[endNode] = currCost;
+         if (totalCost < tableCost) {
+            costTable[endNode] = totalCost;
 
-            pq.add(new long[] { endNode, currCost });
+            pq.add(new long[] { endNode, totalCost });
          }
       }
 
@@ -99,19 +117,23 @@ public class Main {
          System.out.println(Arrays.toString(poped));
 
          int prevEd = (int) poped[0];
-         long prevCost = poped[1];
+         // long prevCost = poped[1];
+
+         // long endNodeCost = vertexCost[prevEd];
+         long pathCost = poped[1];
+         long totalCost = pathCost;
 
          long prevTableCost = costTable[prevEd];
 
          possible_paths = map.get(prevEd);
 
          // checking if the cost matches with the cost table
-         if (prevTableCost == prevCost) {
+         if (prevTableCost == totalCost) {
             System.out.println("accepted : ");
 
             for (long[] path : possible_paths) {
-               long currCost = path[1] + prevCost;
                int endNode = (int) path[0];
+               long currCost = path[1] + totalCost + vertexCost[endNode];
 
                long tableCost = costTable[endNode];
 
