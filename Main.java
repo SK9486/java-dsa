@@ -15,8 +15,8 @@ public class Main {
          vertexCost[i] = sc.nextInt();
       }
 
-      System.out.println("vertexCost : ");
-      System.out.println(Arrays.toString(vertexCost));
+      // System.out.println("vertexCost : ");
+      // System.out.println(Arrays.toString(vertexCost));
 
       // map => st -> [ed, cost]
       for (int i = 1; i <= n; i++) {
@@ -40,15 +40,15 @@ public class Main {
       Arrays.fill(costTable, Long.MAX_VALUE);
       costTable[1] = 0;
 
-      System.out.println("costTable : ");
-      System.out.println(Arrays.toString(costTable));
+      // System.out.println("costTable : ");
+      // System.out.println(Arrays.toString(costTable));
 
-      mapTravesal(inpMap);
+      // mapTravesal(inpMap);
 
       // algorithm
       dijkstraAlgorithm(inpMap, costTable, 1, vertexCost);
 
-      System.out.println("cost table : ");
+      // System.out.println("cost table : ");
       for (int i = 2; i <= n; i++) {
          System.out.print(costTable[i] + " ");
       }
@@ -79,10 +79,10 @@ public class Main {
 
       ArrayList<long[]> possible_paths = map.get(startNode);
 
-      System.out.println("possible paths : ");
+      // System.out.println("possible paths : ");
 
       for (long[] path : possible_paths) {
-         System.out.println(Arrays.toString(path));
+         // System.out.println(Arrays.toString(path));
 
          // long currCost = path[1];
          int endNode = (int) path[0];
@@ -95,10 +95,10 @@ public class Main {
          long pathCost = path[1];
          long totalCost = srcNodeCost + dstNodeCost + pathCost;
 
-         System.out.println(
-               "currCost : " + totalCost +
-                     " endNode : " + endNode +
-                     " tableCost : " + tableCost);
+         // System.out.println(
+         // "currCost : " + totalCost +
+         // " endNode : " + endNode +
+         // " tableCost : " + tableCost);
 
          if (totalCost < tableCost) {
             costTable[endNode] = totalCost;
@@ -107,14 +107,14 @@ public class Main {
          }
       }
 
-      System.out.println("cost table : ");
-      System.out.println(Arrays.toString(costTable));
+      // System.out.println("cost table : ");
+      // System.out.println(Arrays.toString(costTable));
 
       while (!pq.isEmpty()) {
          long[] poped = pq.poll();
 
-         System.out.println("poped : ");
-         System.out.println(Arrays.toString(poped));
+         // System.out.println("poped : ");
+         // System.out.println(Arrays.toString(poped));
 
          int prevEd = (int) poped[0];
          // long prevCost = poped[1];
@@ -129,7 +129,7 @@ public class Main {
 
          // checking if the cost matches with the cost table
          if (prevTableCost == totalCost) {
-            System.out.println("accepted : ");
+            // System.out.println("accepted : ");
 
             for (long[] path : possible_paths) {
                int endNode = (int) path[0];
@@ -137,10 +137,10 @@ public class Main {
 
                long tableCost = costTable[endNode];
 
-               System.out.println(
-                     "currCost : " + currCost +
-                           " endNode : " + endNode +
-                           " tableCost : " + tableCost);
+               // System.out.println(
+               // "currCost : " + currCost +
+               // " endNode : " + endNode +
+               // " tableCost : " + tableCost);
 
                if (currCost < tableCost) {
                   costTable[endNode] = currCost;
@@ -149,17 +149,17 @@ public class Main {
                }
             }
 
-            System.out.println("cost table : ");
-            System.out.println(Arrays.toString(costTable));
+            // System.out.println("cost table : ");
+            // System.out.println(Arrays.toString(costTable));
 
          } else {
-            System.out.println("eliminated");
+            // System.out.println("eliminated");
          }
       }
 
-      System.out.println("pq : ");
-      for (long[] arr : pq) {
-         System.out.println(Arrays.toString(arr));
-      }
+      // System.out.println("pq : ");
+      // for (long[] arr : pq) {
+      // System.out.println(Arrays.toString(arr));
+      // }
    }
 }
