@@ -24,7 +24,6 @@ public class Main {
       }
       System.out.println("row : ");
       System.out.println(row);
-
       System.out.println("col : ");
       System.out.println(col);
 
@@ -49,7 +48,9 @@ public class Main {
          int inpC = sc.nextInt();
          System.out.println("query : " + inpR + "   " + inpC);
          crossExplosion(mapRows, mapCols, inpR, inpC, r, c);
-         q--;
+         // q--;
+         mapPrinter(mapCols);
+         break;
       }
    }
 
@@ -73,11 +74,15 @@ public class Main {
          // checing walls
          System.out.println("row LB : ");
          ArrayList<Integer> rowMapVal = mapRows.get(rowKey);
+         System.out.println(rowMapVal);
          int rowLBidx = LowerBoundBS(rowMapVal, rowVal);
+         System.out.println("rowLBidx : " + rowLBidx);
 
          System.out.println("col LB : ");
          ArrayList<Integer> colMapVal = mapRows.get(rowKey);
          int colLBidx = LowerBoundBS(colMapVal, colVal);
+         System.out.println(colMapVal);
+         System.out.println("colBidx : " + colLBidx);
 
          // if wall exists
          // checking if the lb idx inside the arr => if val exits or not in the value map
@@ -86,6 +91,16 @@ public class Main {
             if (rowMapVal.get(rowLBidx) == rowVal && colMapVal.get(colLBidx) == colVal) {
                System.out.println("wall exits");
                // remove the wall only
+               int removedRowValue = rowMapVal.get(rowLBidx);
+               int removedColValue = colMapVal.get(colLBidx);
+               rowMapVal.remove(rowLBidx);
+               colMapVal.remove(colLBidx);
+               System.out.println("removed values =>  row : " + removedRowValue + " col : " + removedColValue);
+               System.out.println("after removing : ");
+               System.out.println("rowVal : ");
+               System.out.println(rowMapVal);
+               System.out.println("colVal : ");
+               System.out.println(colMapVal);
             } else {
                System.out.println("wall does not exists");
                // remove the walls nearby left right top bottom
