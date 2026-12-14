@@ -4,67 +4,47 @@ public class Main {
    public static void main(String[] args) {
 
       Scanner sc = new Scanner(System.in);
-      long r = sc.nextLong();
-      long c = sc.nextLong();
-      int n = sc.nextInt();
-      int m = sc.nextInt();
-      int[] row = new int[(int) n + 1];
-      int[] col = new int[(int) n + 1];
+      int nCadats = sc.nextInt();
+      int nVoters = sc.nextInt();
 
-      for (int i = 0; i < n; i++) {
-         int rIdx = sc.nextInt();
-         int cIdx = sc.nextInt();
-         row[i] = rIdx;
-         col[i] = cIdx;
+      int[] candidates = new int[nCadats];
+
+      HashMap<Integer, int[]> map = new HashMap<>();
+
+      for (int i = 1; i <= nVoters; i++) {
+         map.put(i, new int[] { sc.nextInt(), sc.nextInt() });
       }
 
-      while (m > 0) {
-         int opt = sc.nextInt();
-         int st = sc.nextInt();
-         int ed = sc.nextInt();
-         if (opt == 1) {
-            int stLB = lowerBS(row, st);
-            int edLB = upperBS(row, ed);
-            // System.out.println("row : " + stLB + " " + edLB);
-            System.out.println(edLB - stLB);
-         } else {
-            int stLB = lowerBS(col, st);
-            int edLB = upperBS(col, ed);
-            // System.out.println("col : " + stLB + " " + edLB);
-            System.out.println(edLB - stLB);
+      for (int cad = 1; cad <= nCadats; cad++) {
+         int[] votesCount = new int[nCadats];
+         Arrays.fill(votesCount, 0);
+         for (int voter : map.keySet()) {
+            int[] choises = map.get(voter);
+            if (choises[0] == cad) {
+               votesCount[choises[1] - 1]++;
+            } else {
+               votesCount[choises[0] - 1]++;
+            }
          }
-         m--;
+         int maxVoute = 0;
+         int winner = -1;
+         for (int i = votesCount.length - 1; i >= 0; i--) {
+            int currCunt = votesCount[i];
+            if (currCunt >= maxVoute) {
+               winner = i;
+               maxVoute = currCunt;
+            }
+         }
+         System.out.println(Arrays.toString(votesCount));
+         System.out.println(winner + 1);
       }
-
+      printMap(map);
    }
 
-   public static int lowerBS(int[] arr, int tar) {
-      int st = -1;
-      int ed = arr.length;
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (arr[mid] >= tar) {
-            ed = mid;
-         } else {
-            st = mid;
-
-         }
+   public static void printMap(HashMap<Integer, int[]> map) {
+      for (int key : map.keySet()) {
+         System.out.print(key + " : ");
+         System.out.println(Arrays.toString(map.get(key)));
       }
-      return ed;
    }
-
-   public static int upperBS(int[] arr, int tar) {
-      int st = -1;
-      int ed = arr.length;
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (arr[mid] > tar) {
-            ed = mid;
-         } else {
-            st = mid;
-         }
-      }
-      return ed;
-   }
-
 }
