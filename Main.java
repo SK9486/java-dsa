@@ -3,64 +3,36 @@ import java.util.*;
 public class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
-      int n = sc.nextInt();
-      long t = sc.nextLong();
-      sc.nextLine();
-      ArrayList<Long> postivesDirs = new ArrayList<>();
-      ArrayList<Long> negativeDirs = new ArrayList<>();
-      String dirs = sc.nextLine();
-      for (int i = 0; i < n; i++) {
+      int N = sc.nextInt();
+      long k = sc.nextLong();
+      long T = sc.nextLong();
+      ArrayList<Long> arr = new ArrayList<>();
+      arr.add(0L);
+      for (int i = 1; i <= N; i++) {
          long curr = sc.nextLong();
-
-         if (dirs.charAt(i) == '1') {
-            postivesDirs.add(curr);
-         } else {
-            negativeDirs.add(curr);
+         if (curr > T) {
+            break;
          }
+         arr.add(curr);
       }
+      arr.add(T);
+      // System.out.println(arr);
 
-      Collections.sort(postivesDirs);
-      Collections.sort(negativeDirs);
-
-      // System.out.println(postivesDirs);
-      // System.out.println(negativeDirs);
-
-      long sum = 0;
-      for (long curr : postivesDirs) {
-
-         long dist = (2 * t) + curr;
-         int pos = lowerBound(negativeDirs, curr);
-         int neg = upperBound(negativeDirs, dist);
-         sum += Math.abs(pos - neg);
-      }
-      System.out.println(sum);
-   }
-
-   public static int upperBound(ArrayList<Long> arr, long tar) {
-      int st = -1;
-      int ed = arr.size();
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (tar >= arr.get(mid)) {
-            st = mid;
-         } else {
-            ed = mid;
+      Collections.sort(arr);
+      long prev = arr.get(0);
+      int sumPress = 0;
+      for (int i = 1; i < arr.size(); i++) {
+         long next = arr.get(i);
+         long rem = next - prev;
+         long press = (rem + k - 1) / k;
+         if (i != 1) {
+            press--;
          }
+         sumPress += press;
+         // System.out.println(prev + " - " + next + " = " + rem);
+         // System.out.println("press : " + press);
+         prev = next;
       }
-      return ed;
-   }
-
-   public static int lowerBound(ArrayList<Long> arr, long tar) {
-      int st = -1;
-      int ed = arr.size();
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (tar > arr.get(mid)) {
-            st = mid;
-         } else {
-            ed = mid;
-         }
-      }
-      return ed;
+      System.out.println(sumPress);
    }
 }
