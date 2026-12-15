@@ -1,73 +1,37 @@
 import java.util.*;
 
 public class Main {
-   public static void main(String[] args) {
-
-      Scanner sc = new Scanner(System.in);
-      long r = sc.nextLong();
-      long c = sc.nextLong();
-      int n = sc.nextInt();
-      int m = sc.nextInt();
-      int[] row = new int[n];
-      int[] col = new int[n];
-
-      for (int i = 0; i < n; i++) {
-         int rIdx = sc.nextInt();
-         int cIdx = sc.nextInt();
-         row[i] = rIdx;
-         col[i] = cIdx;
-      }
-
-        Arrays.sort(row);
-      Arrays.sort(col);
-
-      while (m > 0) {
-         int opt = sc.nextInt();
-         int st = sc.nextInt();
-         int ed = sc.nextInt();
-         if (opt == 1) {
-            int stLB = lowerBS(row, st);
-            int edLB = upperBS(row, ed);
-            // System.out.println("row : " + stLB + " " + edLB);
-            System.out.println(edLB - stLB);
-         } else {
-            int stLB = lowerBS(col, st);
-            int edLB = upperBS(col, ed);
-            // System.out.println("col : " + stLB + " " + edLB);
-            System.out.println(edLB - stLB);
-         }
-         m--;
-      }
-
+public static void main(String[] args) {
+   int ans = recersion(1000000000, 1, 0);
+   System.out.println("final ans : "+ans);
+}
+public static int recersion(int x,int tar,int step){
+   if(x == tar){
+      // System.out.println("ans foumded == ");
+      // System.out.println("x : "+x+" tar : "+tar);
+      return step;
    }
-
-   public static int lowerBS(int[] arr, int tar) {
-      int st = -1;
-      int ed = arr.length;
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (arr[mid] >= tar) {
-            ed = mid;
-         } else {
-            st = mid;
-
-         }
-      }
-      return ed;
+   if(x < tar){
+      // System.out.println("invalid ");
+      // System.out.println("ans : -1");
+      return Integer.MAX_VALUE;
    }
-
-   public static int upperBS(int[] arr, int tar) {
-      int st = -1;
-      int ed = arr.length;
-      while (st + 1 < ed) {
-         int mid = st + (ed - st) / 2;
-         if (arr[mid] > tar) {
-            ed = mid;
-         } else {
-            st = mid;
-         }
-      }
-      return ed;
+   int dv1 = -1;
+   int dv2 = -1;
+   if(x % 2 !=0){
+      // odd
+       dv1 = x/2;
+      dv1++;
+       dv2 = x/2;
+      //  System.out.println("odd : "+dv1+" "+dv2);
+   }else{
+      // even
+       dv1 = x/2;
+       dv2 = x/2;
+      //  System.out.println("even : "+dv1+" "+dv2);
    }
-
+   int st1 = recersion(dv1, tar, step+1);
+   int st2 = recersion(dv2, tar, step+1);
+   return Math.min(st1,st2);
+}
 }
