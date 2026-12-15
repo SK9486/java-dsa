@@ -2,71 +2,58 @@ import java.util.*;
 
 public class Main {
 public static void main(String[] args) {
-   HashMap<Integer,Integer> map = new HashMap<>();
-   int ans = dynamicRecursion(1000000000, 1, 0,map);
-   System.out.println("final ans : "+ans);
+   int[][] grid = {
+      {1,0,0,0},
+      {0,0,0,0},
+      {0,0,0,2}
+   };
+   boolean[][] track = new boolean[grid.length][grid[0].length];
+   int[] start = find(grid,1);
+   int[] c = new int[] {0};
+   int pathLen = CountZeros(grid);
+   System.out.println("pathLen : "+pathLen);
+   dfs(grid,track,start[0],start[1],0,c,pathLen);
+   System.out.println("c : "+c[0]);
 }
-// public static int recersion(int x,int tar,int step){
-//    if(x == tar){
-//       // System.out.println("ans foumded == ");
-//       // System.out.println("x : "+x+" tar : "+tar);
-//       return step;
-//    }
-//    if(x < tar){
-//       // System.out.println("invalid ");
-//       // System.out.println("ans : -1");
-//       return Integer.MAX_VALUE;
-//    }
-//    int dv1 = -1;
-//    int dv2 = -1;
-//    if(x % 2 !=0){
-//       // odd
-//        dv1 = x/2;
-//       dv1++;
-//        dv2 = x/2;
-//       //  System.out.println("odd : "+dv1+" "+dv2);
-//    }else{
-//       // even
-//        dv1 = x/2;
-//        dv2 = x/2;
-//       //  System.out.println("even : "+dv1+" "+dv2);
-//    }
-//    int st1 = recersion(dv1, tar, step+1);
-//    int st2 = recersion(dv2, tar, step+1);
-//    return Math.min(st1,st2);
-// }
+public static int[] find(int[][] grid,int tar){
+   for(int i=0;i<grid.length;i++){
+      for(int j=0;j<grid[i].length;j++){
+         if(grid[i][j] == tar){
+            return new int[]{i,j};
+         }
+      }
+   }
+    return new int[]{-1,-1};
+}
 
+public static int CountZeros(int[][] grid){
+   int c =0;
+   for(int i=0;i<grid.length;i++){
+      for(int j=0;j<grid[i].length;j++){
+         if(grid[i][j] == 0 || grid[i][j] == 2){
+            c++;
+         }
+      }
+   }
+   return c;
+}
+public static void dfs(int[][] grid,boolean[][] track,int i,int j,int step,int[] c,int maxLen){
+   if(i<0 || j<0 || i>=grid.length || j>=grid[i].length || grid[i][j] == -1 || track[i][j]){
+      return;
+   }
+   if(grid[i][j] == 2){
+      if(step == maxLen){
+         c[0]++;
+      }
+      System.out.println("FOUNDED : "+step);
+      return;
+   }
+   track[i][j] = true;
+   dfs(grid,track,i+1,j,step+1,c,maxLen);
+   dfs(grid,track,i,j+1,step+1,c,maxLen);
+   dfs(grid,track,i-1,j,step+1,c,maxLen);
+   dfs(grid,track,i,j-1,step+1,c,maxLen);
+   track[i][j] = false;
 
-public static int dynamicRecursion(int x,int tar,int step,HashMap<Integer,Integer> dp){
-   if(x == tar){
-      return step;
-   }
-   if(x < tar){
-      return Integer.MAX_VALUE;
-   }
-   if(dp.containsKey(x)){
-      return dp.get(x);
-   }
-   int dv1 = -1;
-   int dv2 = -1;
-   if(x % 2 !=0){
-      // odd
-       dv1 = x/2;
-      dv1++;
-       dv2 = x/2;
-        int st1 = dynamicRecursion(dv1, tar, step+1,dp);
-         int st2 = dynamicRecursion(dv2, tar, step+1,dp);
-   dp.put(dv1,Math.min(st1,st2));
-   dp.put(dv2,Math.min(st1,st2));
-   return Math.min(st1,st2);
-      //  System.out.println("odd : "+dv1+" "+dv2);
-   }else{
-      // even
-       int dv = x/2;
-       int st =  dynamicRecursion(dv, tar, step+1,dp);
-        dp.put(dv,st);
-        return st;
-      //  System.out.println("even : "+dv1+" "+dv2);
-   }
 }
 }
