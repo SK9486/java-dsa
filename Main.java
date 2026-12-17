@@ -1,11 +1,24 @@
 class Solution {
-    public boolean exist(char[][] board, String str) {
+    public List<String> findWords(char[][] board, String[] words) {
+        List<String> lst = new ArrayList<>();
         boolean[][] track = new boolean[board.length][board[0].length];
-        int[] strt = findChar(board, str.charAt(0));
-        if (strt[0] == -1) {
-            return false;
+        int[] gridFreq = freqCheckGrid(board);
+        for (String word : words) {
+            if (wordFilter(word, gridFreq)) {
+                // System.out.println(word+" : "+"yes ");
+                boolean found = findWord(board, word, track);
+                // System.out.println(word + " : "+found);
+                if (found) {
+                    lst.add(word);
+                }
+            }
         }
-        System.out.println(Arrays.toString(strt));
+        return lst;
+    }
+
+    public static boolean findWord(char[][] board, String str, boolean[][] track) {
+
+        // int[] strt = findChar(board, str.charAt(0));
         for (int i = 0; i < board.length; i++) {
             for (int j = 0; j < board[i].length; j++) {
                 char curr = board[i][j];
@@ -24,16 +37,31 @@ class Solution {
         return false;
     }
 
-    public static int[] findChar(char[][] board, char ch) {
-        for (int i = 0; i < board.length; i++) {
-            for (int j = 0; j < board[i].length; j++) {
-                char curr = board[i][j];
-                if (curr == ch) {
-                    return new int[] { i, j };
-                }
+    public static boolean wordFilter(String word, int[] gridFreq) {
+        int[] freq = new int[27];
+        for (char ch : word.toCharArray()) {
+            freq[ch - 'a']++;
+        }
+        for (int i = 0; i < 27; i++) {
+            int frq = freq[i];
+            int grdFrq = gridFreq[i];
+            if (frq > grdFrq) {
+                return false;
             }
         }
-        return new int[] { -1, -1 };
+        return true;
+    }
+
+    public static int[] freqCheckGrid(char[][] board) {
+        int[] freq = new int[27];
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[i].length; j++) {
+                freq[board[i][j] - 'a']++;
+            }
+        }
+        System.out.println(Arrays.toString(freq));
+        return freq;
+
     }
 
     public static boolean dfs(char[][] grid, boolean[][] tracker, int i, int j, int idx, String str) {
