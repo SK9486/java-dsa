@@ -4,73 +4,80 @@ public class Main {
    public static void main(String[] args) {
       Scanner sc = new Scanner(System.in);
       int n = sc.nextInt();
-      int k = sc.nextInt();
-      ArrayList<int[]> arr = new ArrayList<>();
-      while(n>0){
+      int e = sc.nextInt();
+      int y = sc.nextInt();
+      HashMap<Integer,ArrayList<int[]>> map = new HashMap<>();
+      for(int i=1;i<=(n+1);i++){
+         ArrayList<int[]> arr = new ArrayList<>();
+         map.put(i,arr);
+      }
+
+      System.out.println("cost table : ");
+      int[] costTable = new int[n+2];
+      Arrays.fill(costTable,Integer.MAX_VALUE);
+      System.out.println(Arrays.toString(costTable));
+      System.out.println();
+
+      while(e>0){
          int st = sc.nextInt();
          int ed = sc.nextInt();
-         arr.add(new int[]{st,ed});
-         // System.out.println(st+" "+ed);
-         n--;
+         int cst = sc.nextInt();
+         map.get(st).add(new int[]{ed,cst});
+         map.get(ed).add(new int[]{st,cst});
+         e--;
       }
-       arr.sort((a,b)->Integer.compare(a[1],b[1]));
-       for(int[] ar : arr){
-         // System.out.println(Arrays.toString(ar));
-       }
-       int ans = -1;
-       int st = -1;
-       int ed = -1;
-       int btw = Integer.MAX_VALUE;
-       int c = 0;
-       for(int i =0;i<arr.size();i++){
-         int[] pair = arr.get(i);
-         int nSt = pair[0];
-         int nEd = pair[1];
-         if(st == -1 && ed == -1){
-            st = nSt;
-            ed = nEd;
-            c++;
-            // System.out.println(st+" - "+ed);
-         }else if(nSt > ed){
-             btw = Math.min(btw,nSt-ed);
-            st = nSt;
-            ed = nEd;
-            c++;
-            // System.out.println(st+" - "+ed);
-         }
-       }
-       if(c == k){
-         ans = Math.max(btw,ans);
-       }
-      //  System.out.println("btw : "+btw+" c : "+c);
-      //  System.out.println();
-       st = -1;
-       ed = -1;
-       c=0;
-       for(int i =1;i<arr.size();i++){
-         int[] pair = arr.get(i);
-         int nSt = pair[0];
-         int nEd = pair[1];
-         if(st == -1 && ed == -1){
-            st = nSt;
-            ed = nEd;
-            c++;
-            // System.out.println(st+" - "+ed);
-         }else if(nSt > ed){
-            btw = Math.min(btw,nSt-ed);
-            st = nSt;
-            ed = nEd;
-            c++;
-            // System.out.println(st+" - "+ed);
-         }
-       }
-       if(c == k){
-         ans = Math.max(btw,ans);
-       }
-      // System.out.println("btw : "+btw+" c : "+c);
-      //  System.out.println();
+      // Y value add
+      for(int i=1;i<=n;i++){
+         int cst = sc.nextInt();
+         map.get(i).add(new int[]{n+1,cst+y});
+         map.get(n+1).add(new int[]{i,cst});
+      }
+      printMap(map);
 
-       System.out.println(ans);
 
+      // dijistra algo
+      PriorityQueue<int[]> pq = new PriorityQueue<>((a,b)->Integer.compare(a[1],b[1]));
+
+      costTable[1] = 0;
+      pq.offer(new int[]{1,0});
+
+      while(!pq.isEmpty()){
+         int[] poped = pq.poll();
+         int popedNode = poped[0];
+         int popedCost = poped[1];
+         int popedTableCost = costTable[popedNode];
+         if(popedCost == popedTableCost){
+             for(int[] possible_nodes : map.get(popedNode)){
+               int currNode = possible_nodes[0];
+               int currCost = possible_nodes[1];
+               int totalCost = popedCost + currCost;
+               int tableCost = costTable[currNode];
+               if(totalCost < tableCost){
+                  costTable[currNode] = totalCost;
+                  pq.add(new int[]{currNode,totalCost});
+               }
+            }
+         }
+      }
+
+       System.out.println("cost table : ");
+        System.out.println(Arrays.toString(costTable));
+      System.out.println();
+
+
+      for(int i=2;i<=n;i++){
+         System.out.print(costTable[i]+" ");
+      }
+
+
+   }
+   public static void printMap(HashMap<Integer,ArrayList<int[]>> map){
+      for(int key : map.keySet()){
+        System.out.print(key+" -  ");
+        for(int[] ar : map.get(key)){
+         System.out.print(Arrays.toString(ar)+" ");
+        }
+        System.out.println();
+      }
    }
 }
