@@ -1,83 +1,94 @@
-import java.util.*;
-
-public class Main {
-   public static void main(String[] args) {
-      Scanner sc = new Scanner(System.in);
-      int n = sc.nextInt();
-      int e = sc.nextInt();
-      long y = sc.nextLong();
-      HashMap<Integer,ArrayList<long[]>> map = new HashMap<>();
-      for(int i=1;i<=(n+1);i++){
-         ArrayList<long[]> arr = new ArrayList<>();
-         map.put(i,arr);
-      }
-
-      // System.out.println("cost table : ");
-      long[] costTable = new long[n+2];
-      Arrays.fill(costTable,Long.MAX_VALUE);
-      // System.out.println(Arrays.toString(costTable));
-      // System.out.println();
-
-      while(e>0){
-         long st = sc.nextLong();
-         long ed = sc.nextLong();
-         long cst = sc.nextLong();
-         map.get((int)st).add(new long[]{ed,cst});
-         map.get((int)ed).add(new long[]{st,cst});
-         e--;
-      }
-      // Y value add
-      for(int i=1;i<=n;i++){
-         int cst = sc.nextInt();
-         map.get(i).add(new long[]{n+1,cst+y});
-         map.get(n+1).add(new long[]{i,cst});
-      }
-      // printMap(map);
-
-
-      // dijistra algo
-      PriorityQueue<long[]> pq = new PriorityQueue<>((a,b)->Long.compare(a[1],b[1]));
-
-      costTable[1] = 0;
-      pq.offer(new long[]{1,0});
-
-      while(!pq.isEmpty()){
-         long[] poped = pq.poll();
-         long popedNode = poped[0];
-         long popedCost = poped[1];
-         long popedTableCost = costTable[(int)popedNode];
-         if(popedCost == popedTableCost){
-             for(long[] possible_nodes : map.get((int)popedNode)){
-               long currNode = possible_nodes[0];
-               long currCost = possible_nodes[1];
-               long totalCost = popedCost + currCost;
-               long tableCost = costTable[(int)currNode];
-               if(totalCost < tableCost){
-                  costTable[(int)currNode] = totalCost;
-                  pq.offer(new long[]{currNode,totalCost});
-               }
-            }
-         }
-      }
-
-      //  System.out.println("cost table : ");
-      //   System.out.println(Arrays.toString(costTable));
-      // System.out.println();
-
-
-      for(int i=2;i<=n;i++){
-         System.out.print(costTable[i]+" ");
-      }
-
-
-   }
-   public static void printMap(HashMap<Integer,ArrayList<int[]>> map){
-      for(int key : map.keySet()){
-        System.out.print(key+" -  ");
-        for(int[] ar : map.get(key)){
-         System.out.print(Arrays.toString(ar)+" ");
+class Solution {
+    public int largestRectangleArea(int[] heights) {
+        int[] lft = leftMost(heights);
+        int[] rght = rightMost(heights);
+        int ans = Integer.MIN_VALUE;
+        for(int i=0;i<heights.length;i++){
+            int lf = lft[i] + 1;
+            int rg = rght[i] - 1;
+            int hg = heights[i];
+            int brth = (rg - lf) +1;
+            int ar = hg*brth;
+            ans = Math.max(ans,ar);
+            //  System.out.println(lf+" "+rg+" "+hg+" "+brth+" "+ar);
+            // System.out.println("ar : "+ar);
         }
-        System.out.println();
-      }
-   }
+        return ans;
+    }
+
+    public int[] leftMost(int[] arr) {
+        // System.out.println("lrft  : ");
+        int[] res = new int[arr.length];
+        Stack<int[]> st = new Stack();
+        for (int i = 0; i < arr.length; i++) {
+            int curr = arr[i];
+            // System.out.println("curr : " + curr);
+            if (!st.isEmpty()) {
+                int[] top = st.peek();
+                // System.out.println("top : " + Arrays.toString(top));
+                if (top[0] < curr) {
+                    // System.out.println("top < curr : " + top[0] + " < " + curr);
+                    res[i] = top[1];
+                    // System.out.println("ans : " + res[i]);
+                } else {
+                    while (!st.isEmpty() && st.peek()[0] >= curr) {
+                        // System.out.println("pop : " + Arrays.toString(st.peek()));
+                        top = st.pop();
+                    }
+                    if (st.isEmpty()) {
+                        res[i] = -1;
+                        // System.out.println("ans : " + res[i]);
+                    } else {
+                        res[i] = st.peek()[1];
+                        // System.out.println("ans : " + res[i]);
+                    }
+                }
+            } else {
+                // System.out.println("st is empty: ");
+                res[i] = -1;
+                // System.out.println("ans : " + res[i]);
+            }
+            st.push(new int[] { curr, i });
+        }
+        // System.out.println(Arrays.toString(res));
+        return res;
+    }
+
+    public int[] rightMost(int[] arr) {
+        // System.out.println("right : ");
+        int[] res = new int[arr.length];
+        Stack<int[]> st = new Stack();
+        for (int i = arr.length - 1; i >=0 ; i--) {
+            int curr = arr[i];
+            // System.out.println("curr : " + curr);
+            if (!st.isEmpty()) {
+                int[] top = st.peek();
+                // System.out.println("top : " + Arrays.toString(top));
+                if (top[0] < curr) {
+                    // System.out.println("top < curr : " + top[0] + " < " + curr);
+                    res[i] = top[1];
+                    // System.out.println("ans : " + res[i]);
+                } else {
+                    while (!st.isEmpty() && st.peek()[0] >= curr) {
+                        // System.out.println("pop : " + Arrays.toString(st.peek()));
+                        st.pop();
+                    }
+                    if (st.isEmpty()) {
+                        res[i] = arr.length;
+                        // System.out.println("ans : " + res[i]);
+                    } else {
+                        res[i] = st.peek()[1];
+                        // System.out.println("ans : " + res[i]);
+                    }
+                }
+            } else {
+                // System.out.println("st is empty: ");
+                res[i] = arr.length;
+                // System.out.println("ans : " + res[i]);
+            }
+            st.push(new int[] { curr, i });
+        }
+        // System.out.println(Arrays.toString(res));
+        return res;
+    }
 }
