@@ -1,33 +1,29 @@
-import java.util.*;
-
-class Main{
-    public static void main(String[] args) {
-        ArrayList<String> arr = new ArrayList<>();
-        HashSet<String> valids = new HashSet<>();
-        for(int i=1;i<=26;i++){
-            valids.add(""+i);
-        }
-        int[] c = {0};
-        backtrack(0, "11106", arr,valids,c);
-        System.out.println("c : "+c[0]);
-
-    }
-    public static void backtrack(int i,String str,ArrayList<String> arr,HashSet<String> valids,int[] c){
-        ArrayList<String> copy = new ArrayList<>(arr);
-        if(i == str.length()){
-            System.out.println(arr);
-            c[0]++;
-            return;
-        }
-        for(int j=i;j<str.length();j++){
-            ArrayList<String> arr2 = new ArrayList<>(copy);
-            String lft = str.substring(i,j+1).trim();
-            String rgh = str.substring(j+1,str.length());
-            if(!lft.isEmpty() && valids.contains(lft)){
-                arr2.add(lft);
-                backtrack(j+1, str, arr2,valids,c);
+class Solution {
+    public int numDecodings(String s) {
+        // s = "11106";
+        // System.out.println(s);
+        int[] dp = new int[s.length()+1];
+        dp[0] = 1;
+        dp[1] = (s.charAt(0) >= '1' && s.charAt(0) <= '9') ? 1 : 0;
+        // System.out.println(Arrays.toString(dp));
+        for(int i=2;i<dp.length;i++){
+            int j = i-1;
+            int ans = 0;
+            int ones = Integer.parseInt(""+s.charAt(j));
+            int twos =Integer.parseInt(s.substring(j-1,j+1));
+            // System.out.println(ones+" "+twos);
+            if(ones >= 1 && ones <= 9){
+                ans += dp[i-1];
             }
-            // System.out.println(lft+" "+rgh);
+            if(
+               twos>=10 && twos <= 26
+            ){
+                ans += dp[i-2];
+            }
+            dp[i] = ans;
+            // System.out.println("i ans : "+i+" "+ans);
         }
+        // System.out.println(Arrays.toString(dp));
+        return dp[dp.length - 1];
     }
 }
