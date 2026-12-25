@@ -1,6 +1,0 @@
-/**
- * StringBulider
- */
-public class StringBulider {
-
-}
