@@ -3,30 +3,30 @@ import java.util.*;
 public class Main{
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        int N = sc.nextInt();
-        int[] tak = new int[N];
-        ArrayList<Integer> aok = new ArrayList<>();
-
-        for(int i=0;i<N;i++){
-            tak[i] = sc.nextInt();
-        }
-        for(int i=0;i<N;i++){
-            aok.add(sc.nextInt());
-        }
-        // System.out.println(Arrays.toString(tak));
-        // System.out.println(aok);
-
-        int max = -1;
-        for(int i=0;i<N;i++){
-            aok.addFirst(aok.removeLast());
-            int c = 0;
-            for(int j=0;j<N;j++){
-                if(aok.get(j) == tak[j]){
-                    c++;
+        int W = sc.nextInt();
+        sc.nextLine();
+        int[] prfix = new int[W];
+        // System.out.println(Arrays.toString(prfix));
+        for(int i=0;i<2;i++){
+            String str = sc.nextLine();
+            str.trim();
+            // System.out.println(str);
+            for(int j=0;j<str.length();j++){
+                if(str.charAt(j) == '.'){
+                    prfix[j] = prfix[j] +1;
+                }else{
+                    prfix[j] = prfix[j] -1;
                 }
             }
-            max = Math.max(max,c);
         }
-        System.out.println(max);
+        // System.out.println(Arrays.toString(prfix));
+
+        int c = 0;
+        for(int i=0;i<W;i++){
+            if(prfix[i] == 2 || prfix[i] == 0){
+                c++;
+            }
+        }
+        System.out.println(c);
     }
 }
