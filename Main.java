@@ -1,51 +1,44 @@
 import java.util.*;
 
 public class Main{
-    public static boolean isFound = false;
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String s = "catsandog";
-        ArrayList<String> wordDict = new ArrayList<>(java.util.Arrays.asList("cats", "dog", "sand", "and", "cat"));
-        int stIdx = 0;
-        int arrIdx = 0;
-        isFound = false;
-        recursion(stIdx, arrIdx, s, wordDict);
+
+        int n = 12;
+        HashMap<Integer,Integer> map = new HashMap<>();
+        int ans = recursion(n, 0, 0,map);
+        System.out.println("ans : "+ans);
     }
-
-    public static void recursion(int stIdx,int arrIdx,String str,ArrayList<String> arr){
-        if(arrIdx == arr.size()){
-            System.out.println("Founded completly");
-            isFound = true;
-            return;
+    public static int recursion(int n,int sum,int step,HashMap<Integer,Integer> map){
+        if(sum == n){
+            System.out.println("step : "+step);
+            return step;
         }
-
-        if(isFound){
-            return ;
+        if(sum > n){
+            System.out.println("not valid : "+step);
+            return Integer.MAX_VALUE;
         }
-
-        if(stIdx >= str.length()){
-            System.out.println("strx out of bounded");
-            return;
+        if(map.containsKey(sum)){
+            return step + map.get(sum);
         }
-
-        char currChar = str.charAt(stIdx);
-        String currArr = arr.get(arrIdx);
-        if(currChar == currArr.charAt(0)){
-            if((stIdx + (currArr.length() - 1)) < str.length()){
-                 for(int i=0;i<currArr.length();i++){
-                    int j = stIdx + i;
-                    char strChar = str.charAt(j);
-                    char arrCurrChar = currArr.charAt(i);
-
-                    if(strChar != arrCurrChar){
-                        recursion(stIdx+1, arrIdx, str, arr);
-                    }
+        int minStep = Integer.MAX_VALUE;
+        for(int i=1;i<=n;i++){
+            int currSum = sum + (i*i);
+            if(currSum <= n){
+                    int currStep = recursion(n, currSum, step+1,map);
+                    minStep = Math.min(minStep,currStep);
                 }
-                System.out.println("one founded : "+currArr);
-                recursion((stIdx+(currArr.length() - 1)), arrIdx+1, str, arr);
+            else{
+                break;
             }
-        }else{
-            recursion(stIdx+1, arrIdx, str, arr);
+        }
+        if (minStep != Integer.MAX_VALUE) {
+            map.put(sum, minStep - step);
+        }
+        return minStep;
+    }
+    public static void printMap(HashMap<Integer,Integer> map){
+        for(int key : map.keySet()){
+            System.out.println(key+" -> "+map.get(key));
         }
     }
 }
