@@ -2,60 +2,59 @@ import java.util.*;
 
 public class Main{
     public static void main(String[] args) {
-        String s = "catsandog";
-        // List<String> wordDict = new ArrayList<>(Arrays.asList("apple", "pen"));
-List<String> wordDict = new ArrayList<>(Arrays.asList("cats", "dog", "sand", "and", "cat"));
-
-        HashMap<Character,ArrayList<String>> map = new HashMap<>();
-        for(String st : wordDict){
-            char ch = st.charAt(0);
-            if(map.containsKey(ch)){
-                map.get(ch).add(st);
-            }else{
-                map.put(ch,new ArrayList<>(Arrays.asList(st)));
-            }
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        while(n>0){
+            System.out.println(omelette(sc));
+            n--;
         }
-        printMap(map);
-        recursion(s, map, 0);
     }
 
-    public static boolean recursion(String str,HashMap<Character,ArrayList<String>> map,int i){
-        if(i >= str.length()){
-            return true;
+    public static int omelette(Scanner sc){
+        int N = sc.nextInt();
+        int D = sc.nextInt();
+        int[] purchasesArr = new int[N];
+        int[] usedArr = new int[N];
+        for(int i=0;i<N;i++){
+            purchasesArr[i] = sc.nextInt();
         }
-        char ch = str.charAt(i);
-        System.out.println("ch : "+ch);
-        if(map.containsKey(ch)){
-            ArrayList<String> vals = map.get(ch);
-            for(String stKey : vals){
-                int p1 = i;
-                int p2 = 0;
-                while(p1 < str.length() && p2 < stKey.length()){
-                    if(str.charAt(p1) == stKey.charAt(p2)){
-                        p1++;
-                        p2++;
-                    }else{
-                        return false;
-                    }
+        for(int i=0;i<N;i++){
+            usedArr[i] = sc.nextInt();
+        }
+        Deque<Integer> dq = new ArrayDeque<>();
+        for(int i=1;i<=N;i++){
+            System.out.println("day "+i+" : ");
+            int purch =purchasesArr[i-1];
+            int used = usedArr[i-1];
+            System.out.println(purch+" "+used);
+            // morn
+            dq.addLast(purch);
+            System.out.println("morning : ");
+            System.out.println(dq);
+            // even
+            while(used > 0){
+                int poped = dq.removeFirst();
+                int rem = poped - used;
+                if(rem > 0){
+                    dq.addFirst(rem);
                 }
-                if(p2 == stKey.length()){
-                    // recursion call
-                    System.out.println(stKey+" matched");
-                    int newIdx = i+ p2;
-                     System.out.println("new idx : "+newIdx);
-                    if(recursion(str, map, i+p2)){
-                        return true;
-                    }
-                }
+                used -= poped;
             }
-            return false;
+            System.out.println("even : ");
+            System.out.println(dq);
+            // after
+            while(dq.size() > D){
+                dq.removeFirst();
+            }
+            System.out.println("after : ");
+            System.out.println(dq);
+
+            System.out.println();
         }
-        return false;
-    }
-    public static void printMap(HashMap<Character,ArrayList<String>> map){
-        for(Character ch : map.keySet()){
-            System.out.print(ch+" -> ");
-            System.out.println(map.get(ch));
+        int eggslefted = 0;
+        while(!dq.isEmpty()){
+            eggslefted+=dq.pop();
         }
+        return eggslefted;
     }
 }
