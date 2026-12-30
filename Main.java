@@ -3,49 +3,66 @@ import java.util.*;
 public class Main{
     public static boolean isReached = false;
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int n = sc.nextInt();
-        int[] arr = new int[n];
-        int[] c = new int[]{Integer.MAX_VALUE};
-        for(int i=0;i<n;i++){
-            arr[i] = sc.nextInt();
-        }
-        bfs(arr,n,c);
-        if(c[0] == Integer.MAX_VALUE){
-            System.out.println("0");
-        }else{
-            System.out.println(c[0]);
-        }
+        int[] stones = {0,1,2,3,4,8,9,11};
+        int[] prfx = findPrfx(stones);
+        System.out.println(Arrays.toString(prfx));
+        isReached = false;
+        jump(0, 1, stones.length, stones, prfx);
     }
-    public static void bfs(int[] arr,int n,int[] c){
-        Deque<int[]> dq = new LinkedList<>();
-        boolean[] track = new boolean[n];
-        // idx , step
-        dq.addLast(new int[]{0,0});
-        track[0] = true;
-        while(!dq.isEmpty()){
-            int[] poped = dq.removeFirst();
-            // System.out.println("poped : "+Arrays.toString(poped));
-            int idx = poped[0];
-            int stp = poped[1];
-            int val = arr[idx];
-            int maxRange = idx + val;
-            // System.out.print(idx+" -> ");
-            stp+=1;
-            for(int i=idx+1;i<=maxRange;i++){
-                if(i >= n){
+    public static void jump(int i,int step,int n,int[] arr,int[] pfx){
+        if(step <= 0){
+            System.out.println("step count <= 0");
+            return ;
+        }
+        if(i == n-1){
+            isReached = true;
+            System.out.println("reached the end");
+            return ;
+        }
+        if(isReached){
+            return ;
+        }
+        if(i == 0){
+            // only one way
+            int prfxCurr = pfx[i];
+            for(int j=i+1;j<n;j++){
+                int prfxNxt = pfx[j];
+                int stpsReq = prfxNxt - prfxCurr;
+                if(stpsReq == step){
+                    jump(j, step, n, arr, pfx);
+                }else if(stpsReq > step){
                     break;
-                }else if(i == n-1){
-                    // System.out.println("find one : "+stp);
-                    c[0] = Math.min(c[0],stp);
-                    return;
                 }
-                // System.out.print(i+" ");
-                if(!track[i]){
-                        track[i] = true;
-                     dq.addLast(new int[]{i,stp});
+            }
+        }else{
+            // 3 poosible ways to move
+            int[] poss = {-1,0,1};
+            for(int pos : poss){
+                int nxtReqStep = step + pos;
+                if(nxtReqStep != 0){
+                    int prfxCurr = pfx[i];
+                    for(int j=i+1;j<n;j++){
+                        int prfxNxt = pfx[j];
+                        int stpsReq = prfxNxt - prfxCurr;
+                        if(stpsReq == nxtReqStep){
+                            jump(j, nxtReqStep, n, arr, pfx);
+                        }else if(stpsReq > step){
+                            break;
+                        }
+                    }
                 }
             }
         }
+    }
+    public static int[] findPrfx(int[] stones){
+        int[] prfx = new int[stones.length];
+        int sum = 0;
+        for(int i=1;i<stones.length;i++){
+            System.out.println(sum);
+            prfx[i-1] = sum;
+            sum += (stones[i]-stones[i-1]);
+        }
+        prfx[stones.length-1] = sum;
+        return  prfx;
     }
 }
