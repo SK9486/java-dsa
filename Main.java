@@ -1,57 +1,59 @@
 import java.util.*;
 
 public class Main{
-    public static boolean isReached = false;
     public static void main(String[] args) {
-        int[] stones = {0,1,2,3,4,8,9,11};
-        int[] prfx = findPrfx(stones);
-        System.out.println(Arrays.toString(prfx));
-        isReached = false;
-        jump(0, 1, stones.length, stones, prfx);
-    }
-    public static void jump(int i,int step,int n,int[] arr,int[] pfx){
-        if(step <= 0){
+        int[] stones = {0,1,2,3,4,7,9,10,11};
+        int n = stones.length;
+        int[] prefx = findPrfx(stones);
+        int[][] dp = new int[n][n];
+        System.out.println(Arrays.toString(prefx));
+        jump(0, 0, n, stones, prefx,dp);
+        for(int[] d : dp){
+            System.out.println(Arrays.toString(d));
+        }
+            }
+    public static boolean jump(int i,int step,int n,int[] arr,int[] pfx,int[][] dp){
+        if(step < 0){
             System.out.println("step count <= 0");
-            return ;
+            return false;
         }
         if(i == n-1){
-            isReached = true;
             System.out.println("reached the end");
-            return ;
+            return true;
         }
-        if(isReached){
-            return ;
+        if(dp[i][step] == 1){
+            return  true;
         }
-        if(i == 0){
-            // only one way
-            int prfxCurr = pfx[i];
-            for(int j=i+1;j<n;j++){
-                int prfxNxt = pfx[j];
-                int stpsReq = prfxNxt - prfxCurr;
-                if(stpsReq == step){
-                    jump(j, step, n, arr, pfx);
-                }else if(stpsReq > step){
-                    break;
-                }
-            }
-        }else{
-            // 3 poosible ways to move
-            int[] poss = {-1,0,1};
-            for(int pos : poss){
-                int nxtReqStep = step + pos;
-                if(nxtReqStep != 0){
-                    int prfxCurr = pfx[i];
-                    for(int j=i+1;j<n;j++){
-                        int prfxNxt = pfx[j];
-                        int stpsReq = prfxNxt - prfxCurr;
-                        if(stpsReq == nxtReqStep){
-                            jump(j, nxtReqStep, n, arr, pfx);
-                        }else if(stpsReq > step){
-                            break;
+        if(dp[i][step] == -1){
+            return false;
+        }
+        int[] poss = {-1,0,1};
+        boolean isFound = false;
+        for(int pos : poss){
+            int nxtReqStep = step + pos;
+            if(nxtReqStep > 0){
+                int prfxCurr = pfx[i];
+                for(int j=i+1;j<n;j++){
+                    int prfxNxt = pfx[j];
+                    int stpsReq = prfxNxt - prfxCurr;
+                    if(stpsReq == nxtReqStep){
+                        boolean res = jump(j, nxtReqStep, n, arr, pfx,dp);
+                        if(res){
+                            dp[i][step] = 1;
+                            return true;
                         }
+                    }else if(stpsReq > nxtReqStep){
+                        break;
                     }
                 }
             }
+        }
+        if(isFound){
+            dp[i][step] = 1;
+            return true;
+        }else{
+            dp[i][step] = -1;
+            return false;
         }
     }
     public static int[] findPrfx(int[] stones){
