@@ -2,69 +2,22 @@ import java.util.*;
 
 public class Main{
     public static void main(String[] args) {
-        int[] stones = {0,1,2,3,4,7,9,10,11};
-        int n = stones.length;
-        int[] prefx = findPrfx(stones);
-        int[][] dp = new int[n][n];
-        System.out.println(Arrays.toString(prefx));
-        jump(0, 0, n, stones, prefx,dp);
-        for(int[] d : dp){
-            System.out.println(Arrays.toString(d));
-        }
-            }
-    public static boolean jump(int i,int step,int n,int[] arr,int[] pfx,int[][] dp){
-        if(step < 0){
-            System.out.println("step count <= 0");
-            return false;
-        }
-        if(i == n-1){
-            System.out.println("reached the end");
-            return true;
-        }
-        if(dp[i][step] == 1){
-            return  true;
-        }
-        if(dp[i][step] == -1){
-            return false;
-        }
-        int[] poss = {-1,0,1};
-        boolean isFound = false;
-        for(int pos : poss){
-            int nxtReqStep = step + pos;
-            if(nxtReqStep > 0){
-                int prfxCurr = pfx[i];
-                for(int j=i+1;j<n;j++){
-                    int prfxNxt = pfx[j];
-                    int stpsReq = prfxNxt - prfxCurr;
-                    if(stpsReq == nxtReqStep){
-                        boolean res = jump(j, nxtReqStep, n, arr, pfx,dp);
-                        if(res){
-                            dp[i][step] = 1;
-                            return true;
-                        }
-                    }else if(stpsReq > nxtReqStep){
-                        break;
-                    }
-                }
-            }
-        }
-        if(isFound){
-            dp[i][step] = 1;
-            return true;
+        Scanner sc = new Scanner(System.in);
+        String inp1 = sc.nextLine();
+        String inp2 = sc.nextLine();
+        String pl1 = inp1.split(" ")[0];
+        int sc1 = Integer.parseInt(inp1.split(" ")[1]);
+        String pl2 = inp2.split(" ")[0];
+        int sc2 = Integer.parseInt(inp2.split(" ")[1]);
+        // System.out.println(pl1+" "+pl2);
+        // System.out.println(sc1+" "+sc2);
+
+        if(sc1 == sc2){
+            System.out.println("DRAW");
+        }else if(sc1 > sc2){
+            System.out.println(pl1);
         }else{
-            dp[i][step] = -1;
-            return false;
+            System.out.println(pl2);
         }
-    }
-    public static int[] findPrfx(int[] stones){
-        int[] prfx = new int[stones.length];
-        int sum = 0;
-        for(int i=1;i<stones.length;i++){
-            System.out.println(sum);
-            prfx[i-1] = sum;
-            sum += (stones[i]-stones[i-1]);
-        }
-        prfx[stones.length-1] = sum;
-        return  prfx;
     }
 }
